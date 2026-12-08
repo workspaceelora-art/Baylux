@@ -533,3 +533,10 @@ create policy "media: admin update" on storage.objects for update to authenticat
 drop policy if exists "media: admin delete" on storage.objects;
 create policy "media: admin delete" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and public.is_admin());
+
+-- Trigger functions are never called directly through the API.
+alter function public.touch_updated_at() set search_path = public;
+revoke execute on function public.touch_updated_at() from public, anon, authenticated;
+revoke execute on function public.force_pending_review() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.on_order_status_change() from public, anon, authenticated;
